@@ -1,0 +1,10 @@
+{
+    "required_symptoms": [
+        "chest_pain",
+        "dizziness",
+        "unusual_shortness_of_breath",
+        "fever",
+        "acute_pain",
+        "extreme_fatigue"
+    ]
+}

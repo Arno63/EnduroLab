@@ -1,0 +1,93 @@
+{
+    "version": "1.0",
+    "modes": [
+        "post_activity",
+        "weekly_review"
+    ],
+    "weekly_training": {
+        "min_sessions": 3,
+        "max_sessions": 5,
+        "min_rest_days": 2,
+        "max_rest_days": 4,
+        "evaluation_window_days": 7,
+        "window_days": 7,
+        "target_training_days": 4,
+        "target_rest_days": 3,
+        "min_training_days": 3,
+        "max_training_days": 5
+    },
+    "running": {
+        "priority": "vo2max",
+        "preferred_distance_km": [
+            5,
+            10
+        ]
+    },
+    "cycling": {
+        "priority": "endurance",
+        "long_ride_target_km": 50,
+        "long_ride_window_days": 7
+    },
+    "heart_rate": {
+        "max_hr_reference_bpm": 190,
+        "zone_2_min_bpm": 119,
+        "zone_2_max_bpm": 138,
+        "max_hr_requires_verification": true
+    },
+    "session_intent": {
+        "historical_label": "unknown",
+        "infer_from_activity_title": false
+    },
+    "check_in": {
+        "energy": [
+            "low",
+            "normal",
+            "high"
+        ],
+        "sleep": [
+            "poor",
+            "normal",
+            "good"
+        ],
+        "muscle_condition": [
+            "fresh",
+            "mild_soreness",
+            "moderate_soreness",
+            "severe_soreness"
+        ],
+        "weather": [
+            "cool",
+            "normal",
+            "hot",
+            "very_hot",
+            "rainy",
+            "unknown"
+        ],
+        "available_time_min": "numeric",
+        "required_fields": [
+            "energy",
+            "sleep",
+            "muscle_condition",
+            "available_time_min"
+        ],
+        "optional_fields": [
+            "weather"
+        ],
+        "min_session_duration_min": 30
+    },
+    "candidate_sessions": [
+        "rest",
+        "easy_run",
+        "easy_ride",
+        "long_ride",
+        "strength",
+        "indoor_ride"
+    ],
+    "statuses": [
+        "recommended",
+        "modified",
+        "rest_recommended",
+        "insufficient_data",
+        "safety_hold"
+    ]
+}
