@@ -46,6 +46,7 @@ def build_training_context(
     # --------------------------------------
     # 1. DETERMINE REFERENCE DATE
     # --------------------------------------
+    reference_cutoff_exclusive = None
 
     if reference_activity_id is not None:
 
@@ -66,6 +67,14 @@ def build_training_context(
 
         reference_date = pd.Timestamp(as_of_date)
 
+        # Jika input hanya berupa tanggal (00:00:00),
+        # seluruh aktivitas pada tanggal tersebut ikut dihitung.
+        if reference_date == reference_date.normalize():
+
+            reference_cutoff_exclusive = (
+                reference_date + pd.Timedelta(days=1)
+            )
+
     else:
 
         reference_date = data[
@@ -81,9 +90,17 @@ def build_training_context(
     # 2. FILTER HISTORICAL DATA
     # --------------------------------------
 
-    historical = data[
-        data["activity_date"] <= reference_date
-    ].copy()
+    if reference_cutoff_exclusive is not None:
+
+        historical = data[
+            data["activity_date"] < reference_cutoff_exclusive
+        ].copy()
+
+    else:
+
+        historical = data[
+            data["activity_date"] <= reference_date
+        ].copy()
 
     if historical.empty:
         raise ValueError(
@@ -262,29 +279,43 @@ def build_training_context(
     # 7. DATA QUALITY
     # --------------------------------------
 
+    original_dates = pd.to_datetime(
+        df["activity_date"],
+        errors="coerce"
+    )
+
+    invalid_activity_dates_removed = int(
+        original_dates.isna().sum()
+    )
+
     data_quality = {
         "historical_sessions": int(len(historical)),
-        "invalid_activity_dates_removed": int(
-            df["activity_date"].isna().sum()
-            if pd.api.types.is_datetime64_any_dtype(
-                df["activity_date"]
-            )
-            else data.shape[0] - len(historical)
+        "invalid_activity_dates_removed": (
+            invalid_activity_dates_removed
         )
     }
-
     # --------------------------------------
     # 8. FINAL CONTEXT
     # --------------------------------------
 
+    latest_row = (
+        historical.sort_values("activity_date")
+        .iloc[-1]
+    )
+
+    # Ubah missing values menjadi None agar
+    # output dapat direpresentasikan sebagai JSON.
+    latest_activity = {
+        key: (
+            None if pd.isna(value) else value
+        )
+        for key, value in latest_row.items()
+    }
+
     context = {
         "reference_date": reference_date,
         "window_days": window_days,
-        "latest_activity": (
-            historical.sort_values("activity_date")
-            .iloc[-1]
-            .to_dict()
-        ),
+        "latest_activity": latest_activity,
         "weekly_summary": weekly_summary,
         "weekly_distribution": weekly_distribution,
         "recovery_context": recovery_context,
